@@ -1,4 +1,4 @@
-const cacheName = 'winter-envelope-ae2f3f0e52f9db7e0ac3cf70';
+const cacheName = 'winter-envelope-333507413a9d86440d166b44';
 const files = ['./','./manifest.webmanifest','./open.js','./assets/gift-180.png','./assets/gift-192.png','./assets/gift-512.png','./assets/ornaments.svg','./gift.bin'];
 self.addEventListener('install', event => event.waitUntil(
   caches.open(cacheName).then(cache=>cache.addAll(files.map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting())
