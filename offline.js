@@ -1,13 +1,19 @@
-const cacheName = 'winter-envelope-fe3e6da5efab867125ea104b';
+const cacheName = 'winter-envelope-4d321fe3c838a305fca97ed8';
 const files = ['./','./manifest.webmanifest','./open.js','./assets/gift-180.png','./assets/gift-192.png','./assets/gift-512.png','./assets/ornaments.svg','./gift.bin'];
 self.addEventListener('install', event => event.waitUntil(
-  caches.open(cacheName).then(cache=>cache.addAll(files))
+  caches.open(cacheName).then(cache=>cache.addAll(files.map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting())
 ));
 self.addEventListener('activate', event=>event.waitUntil((async()=>{
+  let upgrading=false;
   for (const key of await caches.keys()) {
-    if (key.startsWith('winter-envelope-') && key!==cacheName) await caches.delete(key);
+    if (key.startsWith('winter-envelope-') && key!==cacheName) { upgrading=true; await caches.delete(key); }
   }
   await self.clients.claim();
+  if (upgrading) {
+    for (const tab of await self.clients.matchAll({type:'window'})) {
+      if (tab.url.startsWith(self.registration.scope)) await tab.navigate(self.registration.scope);
+    }
+  }
 })()));
 self.addEventListener('fetch', event=>{
   const request=event.request;
