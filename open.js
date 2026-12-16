@@ -9,7 +9,7 @@
   let remembered;
   try { remembered = localStorage.getItem(slot); } catch {}
   const fragment = new URLSearchParams(location.hash.slice(1));
-  if (fragment.has('gift')) history.replaceState(null,'',location.pathname);
+  if (fragment.has('gift') && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) history.replaceState(null,'',location.pathname);
   function promptForLink(message) {
     form.hidden = false;
     status.textContent = message;
@@ -35,6 +35,7 @@
       return promptForLink('This link did not unlock the gift. Paste the complete original link.');
     }
     try { localStorage.setItem(slot,secret); } catch {}
+    if (secret !== launchSecret) setLaunchLink(secret);
     for (const [path,encoded] of Object.entries(data.media)) {
       const type = path.endsWith('.mp3') ? 'audio/mpeg' : 'image/jpeg';
       const raw = atob(encoded);
