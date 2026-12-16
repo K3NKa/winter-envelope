@@ -1,42 +1,40 @@
 (async () => {
-  if (location.hash.startsWith('#gift=')) history.replaceState(null,'',location.pathname);
-  try { localStorage.removeItem('winter-envelope:v1'); } catch {}
+  const slot = 'winter-envelope:v1';
   const form = document.querySelector('form');
   const status = document.getElementById('status');
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./offline.js').catch(() => {});
-  const input=form.querySelector('input');
-  function retry(message) {
-    form.hidden=false;
-    status.textContent=message;
-    input.select();
+  window.addEventListener('hashchange', () => {
+    if (location.hash.startsWith('#gift=')) location.reload();
+  });
+  let remembered;
+  try { remembered = localStorage.getItem(slot); } catch {}
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  if (fragment.has('gift')) history.replaceState(null,'',location.pathname);
+  function promptForLink(message) {
+    form.hidden = false;
+    status.textContent = message;
   }
-  let payload;
-  form.onsubmit = async event => {
-    event.preventDefault();
-    form.hidden=true;
-    status.textContent='Opening your gift…';
+  async function openGift(secret) {
+    if (!secret) return promptForLink('Open your original gift link, or paste it here to unlock this device.');
+    form.hidden = true;
+    status.textContent = 'Opening your gift…';
+    let payload;
     try {
-      if (!payload) {
-        const response=await fetch('./gift.bin');
-        if (!response.ok) throw Error();
-        payload=await response.arrayBuffer();
-      }
+      const response = await fetch('./gift.bin');
+      if (!response.ok) throw Error();
+      payload = await response.arrayBuffer();
     } catch {
-      return retry('Check your internet connection and try again.');
+      return promptForLink('The gift could not download. Check your connection and reopen your link.');
     }
     let data;
     try {
-      const seed=await crypto.subtle.importKey('raw',new TextEncoder().encode(input.value),'PBKDF2',false,['deriveKey']);
-      const key=await crypto.subtle.deriveKey({
-        name:'PBKDF2',salt:new Uint8Array(payload,0,16),iterations:600000,hash:'SHA-256'
-      },seed,{name:'AES-GCM',length:256},false,['decrypt']);
-      const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(payload,16,12)},key,new Uint8Array(payload,28));
-      data=JSON.parse(new TextDecoder().decode(bytes));
+      const key = await crypto.subtle.importKey('jwk',{kty:'oct',k:secret,alg:'A256GCM'},'AES-GCM',false,['decrypt']);
+      const bytes = await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(payload,0,12)},key,new Uint8Array(payload,12));
+      data = JSON.parse(new TextDecoder().decode(bytes));
     } catch {
-      return retry('That password didn’t unlock the gift. Please try again.');
+      return promptForLink('This link did not unlock the gift. Paste the complete original link.');
     }
-    input.value='';
-    payload=null;
+    try { localStorage.setItem(slot,secret); } catch {}
     for (const [path,encoded] of Object.entries(data.media)) {
       const type = path.endsWith('.mp3') ? 'audio/mpeg' : 'image/jpeg';
       const raw = atob(encoded);
@@ -54,5 +52,11 @@
       script.textContent=code;
       document.body.append(script);
     }
+  }
+  form.onsubmit = event => {
+    event.preventDefault();
+    const value = form.querySelector('input').value.trim();
+    openGift(new URLSearchParams(value.split('#')[1]).get('gift'));
   };
+  await openGift(fragment.get('gift') || remembered);
 })();
