@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" fill="#f9da94">
+<defs>
+ <radialGradient id="red" cx=".3" cy=".23" r=".8"><stop stop-color="#ff9380"/><stop offset=".45" stop-color="#c52940"/><stop offset="1" stop-color="#660f27"/></radialGradient>
+ <linearGradient id="gold"><stop stop-color="#ac6a2e"/><stop offset=".36" stop-color="#fff0b8"/><stop offset="1" stop-color="#b77937"/></linearGradient>
+ <path id="star" d="M0-20Q2-2 14 0Q2 2 0 20Q-2 2-14 0Q-2-2 0-20"/>
+ <g id="ball"><rect x="-10" y="-49" width="20" height="13" rx="3" fill="url(#gold)"/><circle r="40" fill="url(#red)" stroke="#eeac70"/>
+ <path d="M-39-8Q0 12 39-8M-39 7Q0 27 39 7" fill="none" stroke="#ffdf9b" stroke-width="2"/>
+ <path d="M-39 0Q0 20 39 0" fill="none" stroke="#ffdf9b" stroke-width="5" stroke-dasharray="2 6"/>
+ <use href="#star" transform="translate(-15 -21) scale(.45)"/></g>
+</defs>
+<path d="M76 0V204M170 0V87M248 0V45" stroke="#efd299"/>
+<use href="#ball" x="76" y="251"/>
+<g transform="translate(170 114)"><circle r="28" fill="url(#gold)"/><path d="M0-28Q-28 0 0 28Q28 0 0-28" fill="none" stroke="#fff2c2"/><rect x="-6" y="-33" width="12" height="7"/></g>
+<use href="#star" x="248" y="65"/><use href="#star" x="132" y="182"/><use href="#star" transform="translate(36 76) scale(.6)"/><use href="#star" transform="translate(206 218) scale(.5)"/>
+</svg>
